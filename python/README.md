@@ -18,7 +18,7 @@ remotes::install_github("Baudelaire12/-cartoserie", subdir = "r/cartoserie")
 **Python** (3.10 ou plus)
 
 ```
-pip install "https://github.com/Baudelaire12/-cartoserie/archive/refs/heads/main.zip#subdirectory=python"
+pip install cartoserie
 ```
 
 ## Essayer tout de suite, avec de vraies données
