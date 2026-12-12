@@ -25,3 +25,6 @@ test_that("Afrique : codes ISO et noms", { r <- carte_auto(data.frame(p = c("BEN
 test_that("creer_projet", { p <- creer_projet(tempfile("projet"), "mobile_money_afrique"); L <- lancer_config(p)
   expect_equal(L$resultats[[1]]$valeurs$n, 37); expect_equal(nrow(L$resultats[[1]]$valeurs$inconnus), 0); expect_true(all(file.exists(L$rapports)))
   d <- tempfile("modele"); expect_true(file.exists(creer_projet(d))); expect_error(creer_projet(d), "pr\u00e9sent") })
+test_that("foyers locaux", { g <- sf::st_transform(sf::st_read(fond, quiet = TRUE), 32631); y <- suppressWarnings(sf::st_coordinates(sf::st_point_on_surface(sf::st_geometry(g)))[, 2])
+  t <- carte_auto(data.frame(c = g$nom, v = (y - min(y)) / 1e4), "c", "v", sortie = T0, source = "essai")$table
+  expect_true(all(t$lisa_p >= 1e-4 & t$lisa_p <= .5001)); expect_match(t$lisa[1], "^Haut-Haut"); expect_match(t$lisa[nrow(t)], "^Bas-Bas") })

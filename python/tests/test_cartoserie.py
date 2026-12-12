@@ -76,3 +76,9 @@ def test_creer_projet(tmp_path):
     assert R[0].valeurs["n"] == 37 and not R[0].valeurs["inconnus"] and all(os.path.getsize(x) > 10000 for x in f)
     assert os.path.exists(cs.creer_projet(tmp_path / "b"))
     with pytest.raises(FileExistsError): cs.creer_projet(tmp_path / "b")
+
+def test_foyers_locaux(tmp_path):
+    import geopandas as gpd
+    g = gpd.read_file(BJ); y = g.to_crs(32631).representative_point().y  # valeurs croissantes du sud au nord
+    t = cs.carte_auto(pd.DataFrame({"c": g.nom, "v": (y - y.min()) / 1e4}), "c", "v", sortie=tmp_path, source="essai").table
+    assert t.lisa_p.between(1e-4, .5001).all() and t.lisa.iloc[0].startswith("Haut-Haut") and t.lisa.iloc[-1].startswith("Bas-Bas")

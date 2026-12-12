@@ -122,10 +122,24 @@ def agreger(d, agregation, poids):
     return pd.DataFrame([{"cle": k, "valeur": f(s), "n": len(s)} for k, s in d.groupby("cle")])
 
 
+def _moran_local(v, voisins, graine, R=9999):
+    """Quadrants (1 haut-haut, 2 bas-haut, 3 bas-bas, 4 haut-bas) et p-values par permutations conditionnelles.
+
+    Écrit avec numpy seul : les p-values d'esda changent selon que numba est installé ou non.
+    """
+    rng = np.random.default_rng(graine); z = v - v.mean(); m2 = np.mean(z ** 2); n = len(z); p = np.empty(n)
+    lag = np.array([z[k].mean() for k in voisins])
+    for i, k in enumerate(voisins):
+        autres = np.delete(z, i); nk = len(k)
+        tirages = np.argpartition(rng.random((R, n - 1)), nk - 1, axis=1)[:, :nk]
+        plus = int(np.sum(z[i] * autres[tirages].mean(axis=1) / m2 >= z[i] * lag[i] / m2 - 1e-9)); p[i] = (min(plus, R - plus) + 1) / (R + 1)
+    return np.select([(z > 0) & (lag > 0), (z <= 0) & (lag > 0), (z <= 0) & (lag <= 0)], [1, 2, 3], 4), p
+
+
 def analyse_spatiale(g, permutations=999, seuil=.05, graine=42):
     """Moran global et local (contiguïté reine, poids standardisés en ligne) sur les unités renseignées."""
     from libpysal.weights import Queen
-    from esda.moran import Moran, Moran_Local
+    from esda.moran import Moran
     h = g[g.valeur.notna()].reset_index(drop=True)
     if len(h) < 10: return None
     with warnings.catch_warnings():
@@ -138,9 +152,9 @@ def analyse_spatiale(g, permutations=999, seuil=.05, graine=42):
             W = Queen.from_dataframe(h, use_index=False)
         W.transform = "r"; np.random.seed(graine)
         M = Moran(h.valeur.to_numpy(), W, permutations=permutations)
-        L = Moran_Local(h.valeur.to_numpy(), W, permutations=9999, seed=graine)
-    o = np.sort(L.p_sim); ok = o <= seuil * np.arange(1, len(o) + 1) / len(o); lim = o[ok].max() if ok.any() else -1
-    h["lisa"] = np.where(L.p_sim < seuil, L.q, 0); h["lisa_p"] = L.p_sim; h["lisa_fdr"] = L.p_sim <= lim
+    q, pl = _moran_local(h.valeur.to_numpy(float), [W.neighbors[i] for i in range(len(h))], graine)
+    o = np.sort(pl); ok = o <= seuil * np.arange(1, len(o) + 1) / len(o); lim = o[ok].max() if ok.any() else -1
+    h["lisa"] = np.where(pl < seuil, q, 0); h["lisa_p"] = pl; h["lisa_fdr"] = pl <= lim
     return {"I": float(M.I), "p": float(M.p_sim), "n": len(h), "isoles": isoles, "table": h[["cle", "lisa", "lisa_p", "lisa_fdr"]]}
 
 
@@ -164,7 +178,7 @@ def _habillage(ax, b, nord=True, part=.30):
         ax.add_patch(Polygon([(nx, ny + h), (nx + h * .28, ny), (nx, ny + h * .25)], fc="white", ec="black", zorder=9))
         ax.text(nx, ny + h * 1.08, "N", ha="center", va="bottom", fontsize=12, fontweight="bold")
     ax.set_xlim(b[0] - .05 * L, b[2] + .08 * L); ax.set_ylim(b[1] - .085 * H, b[3] + .03 * H)
-    ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
+    ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel(""); ax.set_ylabel("")
 
 
 def _etiqueter(ax, points, fs, gras):

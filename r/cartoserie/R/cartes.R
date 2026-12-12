@@ -91,7 +91,7 @@ analyse_spatiale <- function(g, permutations = 999, seuil = .05, graine = 42) {
   lag <- vapply(vois, function(v) mean(z[v]), 0); li <- z * lag / m2; R <- 9999
   pl <- vapply(seq_len(n), function(i) {
     autres <- z[-i]; k <- nv[i]; t <- z[i] / m2 * colMeans(matrix(vapply(seq_len(R), function(r) autres[sample.int(n - 1, k)], numeric(k)), nrow = k))
-    l <- sum(t >= li[i]); (min(l, R - l) + 1) / (R + 1) }, 0)
+    l <- sum(t >= li[i] - 1e-9); (min(l, R - l) + 1) / (R + 1) }, 0)
   q <- ifelse(z > 0 & lag > 0, 1, ifelse(z <= 0 & lag <= 0, 2, ifelse(z <= 0, 3, 4)))
   o <- sort(pl); ok <- o <= seuil * seq_len(n) / n; lim <- if (any(ok)) max(o[ok]) else -1
   list(I = Io, p = p, n = n, isoles = isoles, table = data.frame(cle = h$cle, lisa = ifelse(pl < seuil, q, 5), lisa_p = pl, lisa_fdr = pl <= lim))
