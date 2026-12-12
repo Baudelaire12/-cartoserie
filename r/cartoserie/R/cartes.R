@@ -145,7 +145,8 @@ tracer <- function(g, col, niveaux, coul, leg, titre, pied, fichier, agrandissem
     h2 <- min(l2 * cadre(sb), haut - 2.2); l2 <- min(l2, h2 / cadre(sb))
   }
   vue <- function(x, y, w, h) grid::viewport(x = x, y = y, width = w, height = h, default.units = "in", just = c("left", "bottom"))
-  grDevices::png(fichier, width = larg, height = H, units = "in", res = 220, type = "cairo", bg = "white"); on.exit(grDevices::dev.off())
+  moteur <- if (Sys.info()[["sysname"]] == "Darwin") getOption("bitmapType", "quartz") else "cairo"  # cairo exige XQuartz sur Mac
+  grDevices::png(fichier, width = larg, height = H, units = "in", res = 220, type = moteur, bg = "white"); on.exit(grDevices::dev.off())
   print(p + ggplot2::theme(legend.position = "none"), vp = vue(.05, hp, Lg, haut), newpage = TRUE)
   if (zoom) { suppressWarnings(print(c2, vp = vue(x2, hp, l2, h2), newpage = FALSE))
     grid::grid.text("Agrandissement", x2 + l2 / 2, hp + h2 + .1, default.units = "in", gp = grid::gpar(col = "#1f4e9e", fontsize = 9)) }
