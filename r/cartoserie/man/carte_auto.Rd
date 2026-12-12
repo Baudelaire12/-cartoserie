@@ -33,7 +33,8 @@ carte_auto(
   spatial = TRUE,
   feuille = 1,
   sortie = NULL,
-  nom = "carte"
+  nom = "carte",
+  niveau = 1
 )
 }
 \arguments{
@@ -43,7 +44,8 @@ carte_auto(
 
 \item{variable}{nom de la colonne à cartographier.}
 
-\item{fond}{\code{"benin_communes"}, \code{"benin_departements"}, \code{"afrique_pays"} ou chemin d'un fichier géographique (\code{.shp}, \code{.gpkg}, \code{.geojson}).}
+\item{fond}{\code{"benin_communes"}, \code{"benin_departements"}, \code{"afrique_pays"} ou chemin d'un fichier géographique (\code{.shp}, \code{.gpkg}, \code{.geojson}).
+Aussi un pays (\code{"Togo"}, \code{"Kenya"}, \code{"SEN"}) : ses limites sont alors téléchargées, voir \code{\link[=telecharger_fond]{telecharger_fond()}}, et gardées dans \code{sortie/fonds}.}
 
 \item{nom_fond}{colonne des noms de lieux, si \code{fond} est un fichier.}
 
@@ -88,6 +90,8 @@ carte_auto(
 \item{sortie}{dossier où écrire les fichiers. Par défaut (\code{NULL}), le dossier temporaire de la session R, effacé à la fermeture : indiquez un dossier pour conserver les résultats.}
 
 \item{nom}{préfixe des fichiers créés (lettres, chiffres, \code{-} et \verb{_}).}
+
+\item{niveau}{niveau administratif, pour un pays téléchargé : 1 pour les régions, 2 pour les départements ou préfectures, etc.}
 }
 \value{
 Un objet de classe \code{cartoserie} : une liste contenant \code{valeurs} (chiffres clés), \code{textes}, \code{figures}

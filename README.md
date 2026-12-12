@@ -2,7 +2,7 @@
 
 **Cartes choroplèthes, séries chronologiques et rapport Word automatiques, en R et en Python.**
 
-*English: twin R and Python packages that turn a table into publication-ready choropleth maps (with Moran/LISA statistics), time series analyses with forecasts, and an editable Word/HTML report written in French. Base maps of Benin and Africa are included; any other country works with your own shapefile or GeoJSON.*
+*English: twin R and Python packages that turn a table into publication-ready choropleth maps (with Moran/LISA statistics), time series analyses with forecasts, and an editable Word/HTML report written in French. Base maps of Benin and Africa are included; boundaries of other countries are downloaded from geoBoundaries on request, or supplied as a shapefile or GeoJSON.*
 
 ![Exemple de carte : prix du maïs au Bénin](https://raw.githubusercontent.com/Baudelaire12/-cartoserie/main/images/carte.png)
 
@@ -63,11 +63,23 @@ rapport_auto(list(carte, serie), titre = "Mon étude", auteur = "Mon nom", sorti
 En Python, les mêmes appels, avec `rapport_auto([carte, serie], ...)`. En R, sans `sortie`, les fichiers vont dans un dossier temporaire.
 
 ### Réglages utiles des cartes
-- `fond` : `benin_communes` (77), `benin_departements` (12), `afrique_pays` (noms français, anglais ou codes ISO3), ou un fichier `.shp`, `.gpkg`, `.geojson` avec `nom_fond` (colonne des noms) et, si elle existe, `zone` (région).
+- `fond` : `benin_communes` (77), `benin_departements` (12), `afrique_pays` (noms français, anglais ou codes ISO3), un nom de pays (voir plus bas), ou un fichier `.shp`, `.gpkg`, `.geojson` avec `nom_fond` (colonne des noms) et, si elle existe, `zone` (région).
 - `agregation` : `moyenne`, `mediane`, `somme` ; `poids` : colonne de pondération.
 - `methode` : `jenks`, `quantiles`, `egaux`, ou des `bornes` choisies à la main ; `classes`, `palette`.
 - `alias` : corrige un nom non reconnu, par exemple `list("Parakoo" = "Parakou")` (Python : `{"Parakoo": "Parakou"}`).
 - `agrandissement` : `auto`, `aucun`, ou une liste de zones ou de lieux.
+
+### Un autre pays
+Écrivez simplement son nom : ses limites administratives sont téléchargées depuis [geoBoundaries](https://www.geoboundaries.org) et gardées dans `sorties/fonds`.
+
+```r
+carte_auto("donnees.xlsx", "region", "taux", fond = "Sénégal", niveau = 1, source = "ANSD 2025", sortie = "sorties")
+```
+
+- `niveau` : 1 pour les régions, 2 pour les départements ou préfectures, puis 3 et plus selon les pays.
+- Les 54 pays d'Afrique sont disponibles au niveau 1, et tous au niveau 2 sauf la Libye et Maurice (vérifié en décembre 2026). Le reste du monde fonctionne de la même façon.
+- Il faut Internet la première fois. La source et la licence du fond sont ajoutées sous la carte.
+- Si plusieurs lieux portent le même nom, ils restent sans valeur et le rapport le signale.
 
 ### Réglages utiles des séries
 - `frequence` : `auto`, `journaliere`, `hebdomadaire`, `mensuelle`, `trimestrielle`, `annuelle`. Il faut au moins 12 périodes (28 mois pour une série mensuelle).

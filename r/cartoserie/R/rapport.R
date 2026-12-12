@@ -90,7 +90,7 @@ lancer_config <- function(fichier, sortie = NULL) {
   pr <- cfg$projet; ou <- function(a, b) if (is.null(a)) b else a; auteur <- ou(pr$auteur, ""); if (is.null(sortie)) sortie <- if (is.null(pr$sortie)) tempdir() else ch(pr$sortie); R <- list(); noms <- character()
   for (genre in c("cartes", "series")) for (i in seq_along(cfg[[genre]])) {
     a <- utils::modifyList(list(nom = paste0(sub("s$", "", genre), "_", i), auteur = auteur), cfg[[genre]][[i]]); a$donnees <- ch(a$donnees)
-    if (a$nom %in% noms) stop("Deux analyses portent le m\u00eame nom : ", a$nom, call. = FALSE); noms <- c(noms, a$nom); if (genre == "cartes" && !ou(a$fond, "benin_communes") %in% FONDS_INCLUS) a$fond <- ch(a$fond)
+    if (a$nom %in% noms) stop("Deux analyses portent le m\u00eame nom : ", a$nom, call. = FALSE); noms <- c(noms, a$nom); if (genre == "cartes" && !ou(a$fond, "benin_communes") %in% FONDS_INCLUS && (file.exists(ch(a$fond)) || is.null(code_pays(a$fond)))) a$fond <- ch(a$fond)
     message(sub("s$", "", genre), " : ", a$nom); R[[length(R) + 1]] <- do.call(if (genre == "cartes") carte_auto else serie_auto, c(a, list(sortie = sortie))) }
   if (!length(R)) stop("Le fichier ne d\u00e9crit aucune carte ni s\u00e9rie.", call. = FALSE)
   rp <- utils::modifyList(list(titre = ou(pr$titre, "Rapport d'analyse"), auteur = auteur), ou(cfg$rapport, list()))

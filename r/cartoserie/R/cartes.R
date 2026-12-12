@@ -19,15 +19,16 @@ couleurs <- function(palette, k) {
   grDevices::colorRampPalette(anc)(k)
 }
 
-charger_fond <- function(fond, nom_fond, zone) {
-  alias <- list(); source <- ""
+charger_fond <- function(fond, nom_fond, zone, niveau, dossier) {
+  alias <- list(); source <- ""; telecharge <- est_pays(fond); dbl <- character()
+  if (telecharge) { fond <- telecharger_fond(fond, niveau, dossier); nom_fond <- "shapeName"; zone <- NULL; source <- source_pays(fond) }
   if (fond %in% FONDS_INCLUS) {
     d <- system.file("fonds", package = "cartoserie")
     g <- sf::st_read(file.path(d, paste0(fond, ".geojson")), quiet = TRUE); nom_fond <- "nom"; communes <- fond == "benin_communes"; afrique <- fond == "afrique_pays"; if (is.null(zone)) zone <- if (communes) "departement" else if (afrique) "region"
     alias <- if (communes) jsonlite::fromJSON(file.path(d, "benin_alias.json")) else if (afrique) jsonlite::fromJSON(file.path(d, "afrique_alias.json")) else list(Atakora = "Atacora")
     source <- if (afrique) "fond Natural Earth (1:50m)" else "limites administratives geoBoundaries (ADM2)"
   } else {
-    if (!file.exists(fond)) stop("Fond de carte introuvable : ", fond, call. = FALSE)
+    if (!file.exists(fond)) stop("Fond de carte introuvable : ", fond, ". Indiquez un fichier, un pays (Togo) ou l'un de ces fonds : ", paste(FONDS_INCLUS, collapse = ", "), ".", call. = FALSE)
     g <- sf::st_read(fond, quiet = TRUE)
     if (is.null(nom_fond)) stop("Pr\u00e9cisez nom_fond, la colonne des noms du fond. Colonnes : ", paste(names(g), collapse = ", "), call. = FALSE)
   }
@@ -36,8 +37,10 @@ charger_fond <- function(fond, nom_fond, zone) {
   h <- sf::st_sf(nom = as.character(g[[nom_fond]]), zone = if (is.null(zone)) "" else as.character(g[[zone]]),
                  geometry = sf::st_make_valid(sf::st_geometry(g)))
   h$cle <- norm(h$nom); dbl <- unique(h$nom[h$cle %in% h$cle[duplicated(h$cle)]])
-  if (length(dbl)) stop("Noms en double dans le fond de carte : ", enumerer(dbl, 10), call. = FALSE)
-  list(g = h, alias = alias, source = source)
+  if (telecharge) {   # noms absents ou portés par plusieurs unités : aucune valeur ne peut leur être attribuée
+    flou <- is.na(h$nom) | h$cle == "" | h$cle %in% h$cle[duplicated(h$cle)]; h$nom[is.na(h$nom)] <- ""; h$cle[flou] <- paste0("?", seq_len(sum(flou)))
+  } else if (length(dbl)) stop("Noms en double dans le fond de carte : ", enumerer(dbl, 10), call. = FALSE)
+  list(g = h, alias = alias, source = source, dbl = dbl, telecharge = telecharge)
 }
 
 projeter <- function(g, projection) {
@@ -166,6 +169,8 @@ tracer <- function(g, col, niveaux, coul, leg, titre, pied, fichier, agrandissem
 #' @param unite_geo nom de la colonne des lieux.
 #' @param variable nom de la colonne à cartographier.
 #' @param fond `"benin_communes"`, `"benin_departements"`, `"afrique_pays"` ou chemin d'un fichier géographique (`.shp`, `.gpkg`, `.geojson`).
+#'   Aussi un pays (`"Togo"`, `"Kenya"`, `"SEN"`) : ses limites sont alors téléchargées, voir [telecharger_fond()], et gardées dans `sortie/fonds`.
+#' @param niveau niveau administratif, pour un pays téléchargé : 1 pour les régions, 2 pour les départements ou préfectures, etc.
 #' @param nom_fond colonne des noms de lieux, si `fond` est un fichier.
 #' @param zone colonne de regroupement du fond (région, département), facultative.
 #' @param agregation `"moyenne"`, `"mediane"` ou `"somme"` quand il y a plusieurs lignes par lieu.
@@ -202,14 +207,15 @@ tracer <- function(g, col, niveaux, coul, leg, titre, pied, fichier, agrandissem
 carte_auto <- function(donnees, unite_geo, variable, fond = "benin_communes", nom_fond = NULL, zone = NULL, agregation = "moyenne", poids = NULL,
                        methode = "jenks", classes = 4, bornes = NULL, noms_classes = "auto", palette = "chaleur", decimale = NULL, unite = "", titre = NULL,
                        legende = NULL, source = "", source_fond = "", auteur = "", annee = NULL, projection = "auto", alias = NULL, agrandissement = "auto",
-                       etiquettes = "auto", spatial = TRUE, feuille = 1, sortie = NULL, nom = "carte") {
+                       etiquettes = "auto", spatial = TRUE, feuille = 1, sortie = NULL, nom = "carte", niveau = 1) {
   base <- preparer_sortie(sortie, nom); df <- lire(donnees, feuille); verifier_colonnes(df, c(unite_geo, variable, poids))
   agrandissement <- unlist(agrandissement)
   if (identical(agrandissement, "auto")) agrandissement <- AGRANDIR[[fond]] else if (identical(agrandissement, "aucun")) agrandissement <- NULL
-  if (etiquettes == "auto") etiquettes <- if (fond %in% c("benin_departements", "afrique_pays")) "unites" else "zones"
   if (!agregation %in% c("moyenne", "mediane", "somme")) stop("agregation : moyenne, mediane ou somme.", call. = FALSE)
   if (!is.null(poids) && agregation != "moyenne") stop("Les poids ne s'appliquent qu'\u00e0 la moyenne.", call. = FALSE)
-  F0 <- charger_fond(fond, nom_fond, zone); g <- F0$g; src <- if (nzchar(source_fond)) source_fond else F0$source
+  F0 <- charger_fond(fond, nom_fond, zone, niveau, file.path(dirname(base), "fonds")); g <- F0$g
+  if (etiquettes == "auto") etiquettes <- if (fond %in% c("benin_departements", "afrique_pays") || (F0$telecharge && nrow(g) <= 40)) "unites" else "zones"
+  src <- if (nzchar(source_fond)) source_fond else F0$source
   if (is.null(titre)) titre <- paste(variable, "par unit\u00e9 administrative"); res <- nouveau(titre, "carte"); u <- if (nzchar(unite)) paste0(NBSP, unite) else ""
   al <- F0$alias; for (a in names(alias)) al[[a]] <- alias[[a]]
   A <- associer(df[[unite_geo]], g, al); d <- data.frame(cle = A$cle, v = en_nombre(df[[variable]]), w = if (is.null(poids)) 1 else en_nombre(df[[poids]]))
@@ -217,6 +223,9 @@ carte_auto <- function(donnees, unite_geo, variable, fond = "benin_communes", no
   if (any(d$w <= 0)) { d <- d[d$w > 0, ]; res <- alerte(res, "Lignes de poids nul ou n\u00e9gatif \u00e9cart\u00e9es.") }
   if (!nrow(d)) stop("Aucun nom du tableau ne correspond au fond de carte, ou aucune valeur num\u00e9rique. Noms du tableau : ",
                      enumerer(unique(df[[unite_geo]]), 5), " ; du fond : ", enumerer(g$nom, 5), call. = FALSE)
+  A$inconnus <- A$inconnus[!norm(A$inconnus$nom) %in% norm(F0$dbl), , drop = FALSE]; abimes <- if (F0$telecharge) sum(grepl("?", g$nom, fixed = TRUE) | grepl("\ufffd", g$nom, fixed = TRUE)) else 0
+  if (abimes) res <- alerte(res, abimes, " nom(s) du fond de carte ont perdu leurs accents \u00e0 la source (\u00ab ? \u00bb) : v\u00e9rifiez leur correspondance ou utilisez un autre fond.")
+  if (length(F0$dbl)) res <- alerte(res, length(F0$dbl), " nom(s) port\u00e9(s) par plusieurs unit\u00e9s du fond de carte, laiss\u00e9es sans valeur : ", enumerer(F0$dbl), ".")
   if (nv) res <- alerte(res, nv, " valeur(s) manquante(s) ou non num\u00e9rique(s) ignor\u00e9e(s) dans \u00ab ", variable, " \u00bb.")
   if (nrow(A$inconnus)) { q <- utils::head(A$inconnus, 15)
     res <- alerte(res, nrow(A$inconnus), " nom(s) absent(s) du fond de carte, ", perdues, " ligne(s) ignor\u00e9e(s) : ", paste0("\u00ab ", q$nom, " \u00bb",
@@ -230,7 +239,7 @@ carte_auto <- function(donnees, unite_geo, variable, fond = "benin_communes", no
   if (is.null(nc)) nc <- paste("Classe", seq_len(K)); if (length(nc) != K) stop("noms_classes doit contenir ", K, " noms.", call. = FALSE)
   eff <- tabulate(C$cl, K); manq <- sum(!ok); etq <- sprintf("%s : %s \u2013 %s%s  (n = %d)", nc, fr(c(min(v), B[-K]), dec), fr(B, dec), u, eff); coul <- couleurs(unlist(palette), K)
   if (manq) { etq <- c(etq, sprintf("Pas de donn\u00e9es  (n = %d)", manq)); coul <- c(coul, GRIS) }
-  pied <- paste0("Source : ", if (nzchar(source)) source else "\u00e0 pr\u00e9ciser", if (nzchar(src)) paste0(" ; ", src), ".\nProjection : ", P$nom, ".",
+  pied <- paste0("Source : ", if (nzchar(source)) source else "\u00e0 pr\u00e9ciser", if (nzchar(src)) paste0(" ; ", src), ".") |> strwrap(165) |> paste(collapse = "\n") |> paste0("\nProjection : ", P$nom, ".",
                  if (nzchar(auteur)) paste0(" R\u00e9alisation : ", sans_point(paste(c(auteur, annee), collapse = ", ")), "."))
   f1 <- paste0(base, "_carte.png"); tracer(g, ifelse(ok, g$classe, K + 1), etq, coul, if (is.null(legende)) variable else legende, titre, pied, f1, unlist(agrandissement), etiquettes)
   res <- ajout_fig(res, f1, paste0(titre, " (", if (!is.null(bornes)) "bornes fix\u00e9es" else c(jenks = "seuils naturels de Jenks", quantiles = "quantiles", egaux = "intervalles \u00e9gaux")[[methode]], ", ", K, " classes)"))

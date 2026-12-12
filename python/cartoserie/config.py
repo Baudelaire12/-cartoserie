@@ -5,6 +5,7 @@ import shutil
 import sys
 import yaml
 from .cartes import FONDS_INCLUS, carte_auto
+from .pays import code_pays
 from .series import serie_auto
 from .rapport import rapport_auto
 
@@ -22,7 +23,9 @@ def lancer_config(fichier, sortie=None):
             a = {"nom": f"{genre[:-1]}_{i}", "auteur": auteur, **a, "donnees": chemin(a["donnees"])}
             if a["nom"] in noms: raise ValueError(f"Deux analyses portent le même nom : {a['nom']}")
             noms.add(a["nom"])
-            if genre == "cartes" and a.get("fond", "benin_communes") not in FONDS_INCLUS: a["fond"] = chemin(a["fond"])
+            if genre == "cartes" and a.get("fond", "benin_communes") not in FONDS_INCLUS:
+                f = chemin(a["fond"])  # un fichier du projet l'emporte sur un nom de pays
+                if os.path.isfile(f) or code_pays(a["fond"]) is None: a["fond"] = f
             print(f"{genre[:-1]} : {a['nom']}", flush=True); R.append(fonction(sortie=sortie, **a))
     if not R: raise ValueError("Le fichier ne décrit aucune carte ni série.")
     return R, rapport_auto(R, sortie=sortie, **{"titre": pr.get("titre", "Rapport d'analyse"), "auteur": auteur, **(cfg.get("rapport") or {})})

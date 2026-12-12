@@ -10,7 +10,8 @@ cartes:
     donnees: mes_donnees.xlsx     # .csv, .xlsx ou .dta
     unite_geo: commune            # colonne des noms de lieux
     variable: taux                # colonne à cartographier
-    fond: benin_communes          # benin_communes, benin_departements, afrique_pays, ou un fichier .shp / .geojson
+    fond: benin_communes          # benin_communes, benin_departements, afrique_pays, un pays (Togo), ou un fichier .shp / .geojson
+    # niveau: 1                   # si fond est un pays (Togo, Sénégal...) : 1 régions, 2 départements ou préfectures
     # nom_fond: NOM               # obligatoire si fond est un fichier : sa colonne de noms
     agregation: moyenne           # moyenne, mediane, somme
     methode: jenks                # jenks, quantiles, egaux

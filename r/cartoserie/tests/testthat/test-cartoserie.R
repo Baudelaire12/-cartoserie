@@ -28,3 +28,10 @@ test_that("creer_projet", { p <- creer_projet(tempfile("projet"), "mobile_money_
 test_that("foyers locaux", { g <- sf::st_transform(sf::st_read(fond, quiet = TRUE), 32631); y <- suppressWarnings(sf::st_coordinates(sf::st_point_on_surface(sf::st_geometry(g)))[, 2])
   t <- carte_auto(data.frame(c = g$nom, v = (y - min(y)) / 1e4), "c", "v", sortie = T0, source = "essai")$table
   expect_true(all(t$lisa_p >= 1e-4 & t$lisa_p <= .5001)); expect_match(t$lisa[1], "^Haut-Haut"); expect_match(t$lisa[nrow(t)], "^Bas-Bas") })
+test_that("fond par pays, sans Internet", { for (a in list(c("S\u00e9n\u00e9gal", "SEN"), c("ivory coast", "CIV"))) expect_equal(cartoserie:::code_pays(a[1]), a[2]); expect_null(cartoserie:::code_pays("Narnia"))
+  s <- tempfile("pays"); d <- file.path(s, "fonds"); dir.create(d, recursive = TRUE); x <- lapply(0:4, function(i) sf::st_polygon(list(cbind(c(i, i + 1, i + 1, i, i), c(0, 0, 1, 1, 0)))))
+  sf::st_write(sf::st_sf(shapeName = c("Nord", "Sud", "Centre", "Bassa", "Bassa"), geometry = sf::st_sfc(x, crs = 4326)), file.path(d, "TGO_ADM2.geojson"), quiet = TRUE)
+  writeLines('{"pays":"TGO","niveau":2,"annee":"2020","source":"S","licence":"L"}', file.path(d, "TGO_ADM2.json"))
+  r <- carte_auto(data.frame(c = c("Nord", "Sud", "Centre", "Bassa"), v = 1:4), "c", "v", fond = "Togo", niveau = 2, sortie = s, source = "essai")
+  expect_equal(r$valeurs$n, 3); expect_equal(nrow(r$valeurs$inconnus), 0); expect_true(any(grepl("plusieurs unit", r$alertes)))
+  expect_error(telecharger_fond("Narnia"), "Pays inconnu"); expect_error(carte_auto(data.frame(c = "a", v = 1), "c", "v", fond = "Narnia", sortie = s), "introuvable") })

@@ -1,6 +1,6 @@
 Package: cartoserie
 Title: Automated Choropleth Maps, Time Series Analysis and Reports
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: person("Pinel Baudelaire T.", "Dahoui", email = "tpineldahoui@gmail.com", role = c("aut", "cre", "cph"))
 Description: Turns a table into publication-ready choropleth maps (Jenks, quantile or
     equal-interval classes, legend, scale bar, north arrow, source, projection and zoomed
@@ -9,7 +9,8 @@ Description: Turns a table into publication-ready choropleth maps (Jenks, quanti
     stationarity tests, out-of-sample comparison of naive, exponential smoothing and
     ARIMA models as in Hyndman and Khandakar (2008) <doi:10.18637/jss.v027.i03>). Results
     are written up in French in an editable 'Word' and 'HTML' report. A whole study can be
-    described in a single 'YAML' file. Base maps of Benin and Africa are included.
+    described in a single 'YAML' file. Base maps of Benin and Africa are included;
+    those of other countries can be downloaded from 'geoBoundaries' <https://www.geoboundaries.org>.
 License: MIT + file LICENSE
 Language: fr
 Encoding: UTF-8

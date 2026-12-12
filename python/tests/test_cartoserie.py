@@ -82,3 +82,16 @@ def test_foyers_locaux(tmp_path):
     g = gpd.read_file(BJ); y = g.to_crs(32631).representative_point().y  # valeurs croissantes du sud au nord
     t = cs.carte_auto(pd.DataFrame({"c": g.nom, "v": (y - y.min()) / 1e4}), "c", "v", sortie=tmp_path, source="essai").table
     assert t.lisa_p.between(1e-4, .5001).all() and t.lisa.iloc[0].startswith("Haut-Haut") and t.lisa.iloc[-1].startswith("Bas-Bas")
+
+def test_fond_par_pays(tmp_path):
+    """Sans Internet : un fond fabriqué est placé là où l'outil garde ses téléchargements."""
+    import json
+    from cartoserie.pays import code_pays
+    assert [code_pays(p) for p in ("Sénégal", "Kenya", "CIV", "ivory coast", "Narnia", "nan")] == ["SEN", "KEN", "CIV", "CIV", None, None]
+    d = tmp_path / "fonds"; d.mkdir(); carre = lambda i: [[[i, 0], [i + 1, 0], [i + 1, 1], [i, 1], [i, 0]]]
+    f = {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"shapeName": n}, "geometry": {"type": "Polygon", "coordinates": carre(i)}} for i, n in enumerate(["Nord", "Sud", "Centre", "Bassa", "Bassa"])]}
+    (d / "TGO_ADM2.geojson").write_text(json.dumps(f), encoding="utf-8"); (d / "TGO_ADM2.json").write_text(json.dumps({"pays": "TGO", "niveau": 2, "annee": "2020", "source": "S", "licence": "L"}), encoding="utf-8")
+    r = cs.carte_auto(pd.DataFrame({"c": ["Nord", "Sud", "Centre", "Bassa"], "v": [1, 2, 3, 4]}), "c", "v", fond="Togo", niveau=2, sortie=tmp_path, source="essai")
+    assert r.valeurs["n"] == 3 and r.valeurs["inconnus"] == [] and any("plusieurs unités" in a for a in r.alertes)
+    with pytest.raises(ValueError): cs.telecharger_fond("Narnia")
+    with pytest.raises(FileNotFoundError): cs.carte_auto(pd.DataFrame({"c": ["a"], "v": [1]}), "c", "v", fond="Narnia", sortie=tmp_path)
