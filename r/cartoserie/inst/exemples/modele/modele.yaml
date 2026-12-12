@@ -1,0 +1,40 @@
+# Modèle de projet cartoserie (R et Python). Les chemins partent du dossier de ce fichier.
+# Remplacez les noms de fichiers, de colonnes et les textes ; supprimez la partie (cartes ou series) inutile.
+projet:
+  titre: "Titre de mon étude"
+  auteur: "Mon nom"
+  sortie: sorties                 # dossier des résultats
+
+cartes:
+  - nom: ma_carte                 # préfixe des fichiers, sans espace ni accent
+    donnees: mes_donnees.xlsx     # .csv, .xlsx ou .dta
+    unite_geo: commune            # colonne des noms de lieux
+    variable: taux                # colonne à cartographier
+    fond: benin_communes          # benin_communes, benin_departements, afrique_pays, ou un fichier .shp / .geojson
+    # nom_fond: NOM               # obligatoire si fond est un fichier : sa colonne de noms
+    agregation: moyenne           # moyenne, mediane, somme
+    methode: jenks                # jenks, quantiles, egaux
+    classes: 4
+    palette: chaleur              # chaleur, bleu, vert, violet
+    unite: "%"
+    titre: "Taux par commune, 2025"
+    legende: "Taux observé"
+    source: "Nom de la source, année"
+
+series:
+  - nom: ma_serie
+    donnees: ma_serie.csv
+    date: mois                    # 2020-03-05, 05/03/2020, 2020-03, 03/2020 ou 2020
+    valeur: total
+    frequence: auto               # auto, journaliere, hebdomadaire, mensuelle, trimestrielle, annuelle
+    agregation: somme             # moyenne, mediane, somme, derniere
+    horizon: 12                   # nombre de périodes à prévoir
+    unite: "FCFA"
+    titre: "Ventes mensuelles"
+    source: "Nom de la source, année"
+
+rapport:
+  nom: mon_rapport
+  formats: [docx, html]
+  introduction: ""
+  conclusion: ""

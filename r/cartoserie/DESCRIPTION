@@ -1,0 +1,24 @@
+Package: cartoserie
+Title: Automated Choropleth Maps, Time Series Analysis and Reports
+Version: 0.1.0
+Authors@R: person("Pinel Baudelaire T.", "Dahoui", email = "tpineldahoui@gmail.com", role = c("aut", "cre", "cph"))
+Description: Turns a table into publication-ready choropleth maps (Jenks, quantile or
+    equal-interval classes, legend, scale bar, north arrow, source, projection and zoomed
+    inset) with global and local Moran statistics as in Anselin (1995)
+    <doi:10.1111/j.1538-4632.1995.tb00338.x>, and analyses time series (decomposition,
+    stationarity tests, out-of-sample comparison of naive, exponential smoothing and
+    ARIMA models as in Hyndman and Khandakar (2008) <doi:10.18637/jss.v027.i03>). Results
+    are written up in French in an editable 'Word' and 'HTML' report. A whole study can be
+    described in a single 'YAML' file. Base maps of Benin and Africa are included.
+License: MIT + file LICENSE
+Language: fr
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: classInt, forecast, ggplot2 (>= 3.5.0), ggrepel, grDevices, grid, jsonlite, officer, sf (>= 1.0),
+    stats, stringi, tools, tseries, utils, withr, yaml
+Suggests: haven, readxl, testthat (>= 3.0.0)
+Config/testthat/edition: 3
+URL: https://github.com/Baudelaire12/-cartoserie
+BugReports: https://github.com/Baudelaire12/-cartoserie/issues
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2

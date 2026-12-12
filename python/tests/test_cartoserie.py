@@ -1,0 +1,78 @@
+"""Les séries de ce fichier sont fabriquées : elles servent à vérifier le code, jamais à un rapport."""
+import os
+import numpy as np, pandas as pd, pytest
+import cartoserie as cs
+from cartoserie.cartes import FONDS, classer
+from cartoserie.outils import en_date, en_nombre, fr
+
+BJ = os.path.join(FONDS, "benin_communes.geojson")
+
+def communes():
+    import geopandas as gpd
+    return gpd.read_file(BJ).nom.tolist()
+
+def serie(freq, n, m, bruit=1.0):
+    t = np.arange(n); g = np.random.default_rng(1)
+    return pd.DataFrame({"d": pd.date_range("2015-01-01", periods=n, freq=freq), "v": 100 + .2 * t + 10 * np.sin(2 * np.pi * t / max(m, 2)) + g.normal(0, bruit, n)})
+
+def test_nombres_et_dates():
+    assert en_nombre(pd.Series(["1 234,5", "12.5", "x"])).tolist()[:2] == [1234.5, 12.5]
+    d = en_date(pd.Series(["05/03/2020", "2020-03", "2020", "2020-03-05T00:00:00", "31/02/2020", "abc"]))
+    assert [str(x)[:10] for x in d] == ["2020-03-05", "2020-03-01", "2020-01-01", "2020-03-05", "NaT", "NaT"]
+    assert fr(1234.5) == "1 234,5" and fr(-.01, 1) == "0,0"
+
+def test_classes():
+    v = np.array([1, 2, 3, 10, 11, 12, 50, 51]); b, c = classer(v, "jenks", 3)
+    assert b.tolist() == [3, 12, 51] and np.bincount(c).tolist() == [3, 3, 2]
+    for mth in ("quantiles", "egaux"): assert classer(v, mth, 4)[0][-1] == 51
+    assert classer(v, bornes=[5, 20])[1].tolist() == [0, 0, 0, 1, 1, 1, 2, 2]
+    with pytest.raises(ValueError): classer(np.ones(5))
+
+def test_carte_noms_inconnus_et_manquants(tmp_path):
+    n = communes(); df = pd.DataFrame({"c": n[:40] + ["Parakoo", "Lagos"], "v": ["1,5"] + list(range(1, 40)) + [5, 5]}); df["v"] = df.v.astype(str)
+    df.loc[3, "v"] = ""; r = cs.carte_auto(df, "c", "v", sortie=tmp_path, source="essai")
+    assert r.valeurs["n"] == 39 and dict(r.valeurs["inconnus"])["Parakoo"] == "Parakou" and dict(r.valeurs["inconnus"])["Lagos"] == ""
+    assert any("absent(s) du fond" in a for a in r.alertes) and all(os.path.getsize(f) > 10000 for f, _ in r.figures)
+    r2 = cs.carte_auto(df, "c", "v", sortie=tmp_path, source="x", alias={"Parakoo": "Parakou"}, spatial=False); assert r2.valeurs["n"] >= 39
+
+def test_carte_ponderee_et_erreurs(tmp_path):
+    n = communes(); df = pd.DataFrame({"c": [n[0], n[0], n[1]], "v": [10, 20, 5], "w": [3, 1, 1]})
+    r = cs.carte_auto(df, "c", "v", poids="w", sortie=tmp_path, fond=BJ, nom_fond="nom"); assert r.table.valeur.max() == 12.5
+    with pytest.raises(KeyError): cs.carte_auto(df, "commune", "v", sortie=tmp_path)
+    with pytest.raises(ValueError): cs.carte_auto(df.assign(c="inconnu"), "c", "v", sortie=tmp_path)
+
+@pytest.mark.parametrize("freq,n,m,nom", [("D", 120, 7, "journaliere"), ("W", 170, 52, "hebdomadaire"), ("MS", 72, 12, "mensuelle"), ("QS", 40, 4, "trimestrielle"), ("YS", 25, 1, "annuelle")])
+def test_frequences(tmp_path, freq, n, m, nom):
+    r = cs.serie_auto(serie(freq, n, m), "d", "v", sortie=tmp_path, source="essai"); P = r.valeurs["previsions"]
+    assert r.valeurs["frequence"] == nom and r.valeurs["n"] == n and np.isfinite(P.drop(columns="periode").to_numpy()).all()
+    assert (P.bas95 < P.bas80).all() and (P.bas80 < P.prevision).all() and (P.prevision < P.haut80).all() and (P.haut80 < P.haut95).all()
+
+def test_serie_retrouve_saison(tmp_path):
+    r = cs.serie_auto(serie("MS", 96, 12), "d", "v", sortie=tmp_path, source="essai"); assert r.valeurs["force_saison"] > .9 and r.valeurs["saison_haut"] == "avril"
+    vrai = 100 + .2 * np.arange(96, 108) + 10 * np.sin(2 * np.pi * np.arange(96, 108) / 12); assert np.abs(r.valeurs["previsions"].prevision - vrai).max() < 4
+
+def test_serie_negative_trous_et_erreurs(tmp_path):
+    d = serie("MS", 60, 12); d["v"] -= 105; d = d.drop(index=[20, 21]); r = cs.serie_auto(d, "d", "v", sortie=tmp_path, source="x"); assert r.valeurs["manquantes"] == 2 and r.valeurs["n"] == 60
+    for k in (dict(donnees=d.head(8)), dict(donnees=d.assign(v=3)), dict(donnees=d, log=True)):
+        with pytest.raises(ValueError): cs.serie_auto(**{**dict(date="d", valeur="v", sortie=tmp_path), **k})
+
+def test_rapport(tmp_path):
+    r = cs.serie_auto(serie("YS", 25, 1), "d", "v", titre="A & <B>", sortie=tmp_path, source="x"); f = cs.rapport_auto(r, titre="T", introduction="Intro", conclusion="Fin", sortie=tmp_path)
+    assert [os.path.splitext(x)[1] for x in f] == [".docx", ".html"] and "A &amp; &lt;B&gt;" in open(f[1], encoding="utf-8").read()
+    with pytest.raises(ValueError): cs.rapport_auto(r, formats="pdf", sortie=tmp_path)
+
+def test_derive_lineaire():
+    """La dérive d'un ARIMA(0,1,0) prolonge la pente moyenne : (y_n - y_1) / (n - 1), sans courbure."""
+    from cartoserie.series import aj_arima
+    y = pd.Series(np.cumsum(np.random.default_rng(0).normal(2, 1, 60))); p = np.asarray(aj_arima(y, ((0, 1, 0), (0, 0, 0, 0), "c")).forecast(5))
+    assert np.allclose(np.diff(p), (y.iloc[-1] - y.iloc[0]) / 59, atol=.05)
+
+def test_afrique_codes_iso_et_noms(tmp_path):
+    df = pd.DataFrame({"p": ["BEN", "Togo", "Ivory Coast", "Congo, Dem. Rep.", "Égypte", "Atlantide"], "v": range(6)})
+    r = cs.carte_auto(df, "p", "v", fond="afrique_pays", sortie=tmp_path, source="essai", spatial=False); assert r.valeurs["n"] == 5 and [a for a, _ in r.valeurs["inconnus"]] == ["Atlantide"]
+
+def test_creer_projet(tmp_path):
+    p = cs.creer_projet(tmp_path / "a", "mobile_money_afrique"); R, f = cs.lancer_config(p)
+    assert R[0].valeurs["n"] == 37 and not R[0].valeurs["inconnus"] and all(os.path.getsize(x) > 10000 for x in f)
+    assert os.path.exists(cs.creer_projet(tmp_path / "b"))
+    with pytest.raises(FileExistsError): cs.creer_projet(tmp_path / "b")

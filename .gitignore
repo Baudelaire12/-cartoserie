@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+*.Rcheck/
+*.tar.gz
+.Rhistory
+.RData
+Rplots.pdf
+sorties*/

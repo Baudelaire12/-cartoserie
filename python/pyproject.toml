@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cartoserie"
+version = "0.1.0"
+description = "Cartes choroplèthes, séries chronologiques et rapport automatiques (choropleth maps, time series and reports, in French)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Pinel Baudelaire DAHOUI", email = "tpineldahoui@gmail.com" }]
+keywords = ["cartographie", "choropleth", "time series", "forecasting", "Moran", "LISA", "Benin", "Africa", "report"]
+classifiers = [
+    "Development Status :: 4 - Beta", "Intended Audience :: Science/Research", "Natural Language :: French",
+    "Programming Language :: Python :: 3", "Topic :: Scientific/Engineering :: GIS", "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = ["pandas>=2.0", "numpy", "geopandas>=1.0", "matplotlib>=3.7", "mapclassify>=2.6", "libpysal>=4.9", "esda>=2.5",
+                "statsmodels>=0.14", "scipy", "python-docx>=1.0", "pyyaml", "openpyxl"]
+
+[project.urls]
+Homepage = "https://github.com/Baudelaire12/-cartoserie"
+Issues = "https://github.com/Baudelaire12/-cartoserie/issues"
+
+[project.scripts]
+cartoserie = "cartoserie.config:principal"
+
+[tool.setuptools]
+packages = ["cartoserie"]
+
+[tool.setuptools.package-data]
+cartoserie = ["fonds/*", "exemples/*/*"]

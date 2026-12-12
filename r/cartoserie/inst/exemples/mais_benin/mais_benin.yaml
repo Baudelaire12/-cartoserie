@@ -1,0 +1,46 @@
+# Projet complet : 1 carte + 2 séries + rapport. Données réelles et ouvertes (sources indiquées plus bas).
+# Les mêmes réglages fonctionnent en Python et en R. Les chemins partent du dossier de ce fichier.
+projet:
+  titre: "Prix du maïs et rendement des céréales au Bénin"
+  auteur: ""
+  sortie: sorties
+
+cartes:
+  - nom: prix_mais
+    donnees: prix_mais_12_derniers_mois.csv
+    unite_geo: commune            # colonne des noms de communes
+    variable: prix_fcfa_kg        # colonne à cartographier
+    fond: benin_communes          # ou un fichier .shp / .gpkg / .geojson (ajouter nom_fond)
+    agregation: mediane           # moyenne, mediane ou somme
+    methode: jenks                # jenks, quantiles, egaux (ou bornes: [200, 250, 300])
+    classes: 4
+    palette: chaleur              # chaleur, bleu, vert, violet
+    unite: "FCFA/kg"
+    titre: "Prix de détail du maïs blanc par commune au Bénin, novembre 2025 à octobre 2026"
+    legende: "Prix médian du maïs blanc"
+    source: "PAM, relevés de prix alimentaires (HDX, CC BY-IGO)"
+    agrandissement: [Atlantique, Littoral, Mono, Couffo, Ouémé, Plateau]
+
+series:
+  - nom: prix_mais_mensuel
+    donnees: prix_mais_marches.csv
+    date: date
+    valeur: prix_fcfa_kg
+    frequence: mensuelle          # auto, journaliere, hebdomadaire, mensuelle, trimestrielle, annuelle
+    agregation: mediane           # plusieurs marchés par mois : médiane des marchés
+    horizon: 12
+    unite: "FCFA/kg"
+    titre: "Prix de détail du maïs blanc au Bénin"
+    source: "PAM, relevés de prix alimentaires (HDX, CC BY-IGO)"
+  - nom: rendement
+    donnees: rendement_cereales.csv
+    date: annee
+    valeur: rendement_cereales
+    horizon: 3
+    unite: "kg/ha"
+    titre: "Rendement des céréales au Bénin"
+    source: "Banque mondiale, indicateur AG.YLD.CREL.KG (CC BY 4.0)"
+
+rapport:
+  formats: [docx, html]
+  nom: rapport_mais_benin

@@ -1,0 +1,15 @@
+# Publication sur PyPI sans mot de passe (« trusted publishing »). À lancer à la main depuis l'onglet Actions.
+name: pypi
+on: { workflow_dispatch: }
+permissions: { contents: read }
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions: { id-token: write, contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install build twine && python -m build python --outdir dist && twine check --strict dist/*
+      - uses: pypa/gh-action-pypi-publish@release/v1

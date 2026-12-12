@@ -1,0 +1,22 @@
+# Comptes mobile money en Afrique. Données réelles : Banque mondiale, Global Findex 2025 (CC BY 4.0).
+projet:
+  titre: "Le mobile money en Afrique"
+  auteur: ""
+  sortie: sorties
+
+cartes:
+  - nom: afrique_mobile_money
+    donnees: afrique_mobile_money_2024.csv
+    unite_geo: pays
+    variable: compte_mobile_money
+    fond: afrique_pays
+    palette: violet
+    unite: "%"
+    decimale: 0
+    titre: "Adultes (15 ans et plus) ayant un compte mobile money en Afrique, 2024"
+    legende: "Adultes avec compte mobile money"
+    source: "Banque mondiale, Global Findex 2025 (CC BY 4.0)"
+
+rapport:
+  nom: rapport_mobile_money
+  formats: [docx, html]
