@@ -1,7 +1,13 @@
 # Affichage : figures dans l'onglet Plots, rapport dans Word, dossier des résultats.
 figures_de <- function(x) { f <- unlist(lapply(x, function(r) vapply(r$figures, `[`, "", 1))); f[file.exists(f)] }
 
-dessiner <- function(f) for (i in f) {
+dessiner <- function(f) {
+  for (i in f) dessiner_une(i)
+  # RStudio laisse parfois un autre onglet devant les graphiques : on fait passer Plots au premier plan.
+  if (length(f) && rstudioapi::isAvailable()) try(rstudioapi::executeCommand("activatePlots", quiet = TRUE), silent = TRUE)
+}
+
+dessiner_une <- function(i) {
   im <- png::readPNG(i, native = TRUE); grid::grid.newpage(); grid::grid.raster(im)
 }
 
