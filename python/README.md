@@ -41,6 +41,50 @@ lancer_config(p)
 
 Autre exemple inclus : `"mobile_money_afrique"`.
 
+## Voir les résultats
+
+À la fin, la console n'affiche que quelques lignes (`carte : …`, `serie : …`) : c'est normal. **Les résultats sont des fichiers**, rangés dans `essai/sorties`, dans votre dossier de travail (`getwd()` en R, `os.getcwd()` en Python).
+
+| Fichier | Contenu |
+|---|---|
+| `rapport_….docx` et `.html` | le rapport complet, à ouvrir en premier |
+| `…_carte.png`, `…_lisa.png` | les cartes |
+| `…_evolution.png`, `…_prevision.png`… | les graphiques |
+| `….csv` | les tableaux |
+
+Le plus simple : dans RStudio, onglet **Files**, ouvrez `essai`, puis `sorties`, et cliquez sur un fichier. Ou tapez :
+
+**R**
+
+```r
+# Afficher la carte dans l'onglet Plots
+install.packages("png")   # une seule fois
+grid::grid.newpage()
+grid::grid.raster(png::readPNG("essai/sorties/prix_mais_carte.png"))
+
+# Windows : ouvrir le rapport dans Word, puis le dossier
+shell.exec(normalizePath("essai/sorties/rapport_mais_benin.docx"))
+shell.exec(normalizePath("essai/sorties"))
+
+# Mac : system("open essai/sorties")      Linux : system("xdg-open essai/sorties")
+```
+
+**Python**
+
+```python
+# Dans un notebook : afficher la carte
+from IPython.display import Image
+Image("essai/sorties/prix_mais_carte.png")
+
+# Windows : ouvrir le rapport dans Word
+import os
+os.startfile(os.path.abspath("essai/sorties/rapport_mais_benin.docx"))
+```
+
+À savoir :
+- Fermez le rapport dans Word avant de relancer une analyse, sinon il ne peut pas être remplacé.
+- `creer_projet()` n'écrase jamais un projet : pour recommencer, changez le nom du dossier, ou relancez seulement `lancer_config(p)`.
+
 ## Votre propre étude
 
 1. Créez un dossier avec un modèle à remplir : `creer_projet("mon_etude")`.
