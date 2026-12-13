@@ -6,6 +6,12 @@
 
 ![Exemple de carte : prix du maïs au Bénin](https://raw.githubusercontent.com/Baudelaire12/-cartoserie/main/images/carte.png)
 
+## Le tutoriel en vidéo (6 minutes)
+
+https://github.com/user-attachments/assets/59898d34-d97e-4e68-84f6-d40478931628
+
+Installation, deux exemples avec de vraies données, puis vos propres données. [Télécharger la vidéo](https://github.com/Baudelaire12/-cartoserie/raw/medias/tutoriel-cartoserie.mp4)
+
 ## Installer
 
 **R / RStudio** (R 4.1 ou plus)
