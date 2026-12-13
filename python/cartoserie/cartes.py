@@ -76,13 +76,25 @@ def charger_fond(fond, nom_fond=None, zone=None, niveau=1, dossier="fonds"):
     return g, alias, source, dbl if telecharge else []
 
 
+def _etendue_lon(x):
+    """(ouest, est) d'un territoire coupé par le méridien 180° (États-Unis, Russie, Fidji…) : on écarte le plus grand vide en longitude."""
+    x = np.unique(x); vides = np.diff(np.append(x, x[0] + 360)); i = int(np.argmax(vides))
+    return (x[0], x[-1]) if i == len(x) - 1 else (x[i + 1], x[i] + 360)
+
+
 def projeter(g, projection="auto"):
     if projection != "auto":
         p = g.to_crs(projection)
         if not p.crs.is_projected: raise ValueError("La projection demandée n'est pas en mètres : l'échelle serait fausse.")
         return p, str(projection)
     w = g.to_crs(4326); x0, y0, x1, y1 = w.total_bounds
-    if x1 - x0 <= 6:
+    if x1 - x0 > 180:
+        x0, x1 = _etendue_lon(w.get_coordinates().x); lon = ((x0 + x1) / 2 + 180) % 360 - 180
+        if x1 - x0 <= 6:
+            z, sud = int((lon + 180) // 6) + 1, (y0 + y1) / 2 < 0; epsg = (32700 if sud else 32600) + z
+            return g.to_crs(epsg), f"WGS 84 / UTM zone {z}{'S' if sud else 'N'} (EPSG:{epsg})"
+        x0 = x1 = lon
+    if x1 - x0 <= 6 and x0 != x1:
         crs = w.estimate_utm_crs(); return g.to_crs(crs), f"{crs.name} (EPSG:{crs.to_epsg()})"
     lat, lon = round((y0 + y1) / 2, 2), round((x0 + x1) / 2, 2)
     return g.to_crs(f"+proj=laea +lat_0={lat} +lon_0={lon} +datum=WGS84 +units=m"), f"azimutale équivalente de Lambert ({fr(lat,2)}° ; {fr(lon,2)}°)"
@@ -179,7 +191,8 @@ def _habillage(ax, b, nord=True, part=.30):
     for i in range(2):
         ax.add_patch(Rectangle((x + i * km * 500, y), km * 500, .007 * H, fc="black" if i == 0 else "white", ec="black", lw=.8, zorder=9))
     demi = km / 2
-    for t, s in ((0, "0"), (km * 500, fr(demi, 0 if demi == int(demi) else 1)), (km * 1000, f"{fr(km, 0)} km")):
+    milieu = fr(demi, 0 if demi == int(demi) else 1) if km * 1000 >= .17 * L else ""   # barre courte : les nombres se toucheraient
+    for t, s in ((0, "0"), (km * 500, milieu), (km * 1000, f"{fr(km, 0)} km")):
         ax.text(x + t, y + .011 * H, s, ha="center", va="bottom", fontsize=7, zorder=9)
     if nord:
         h = .055 * max(H, L); nx, ny = b[0] + .06 * L, b[3] - h * 1.4 - max(0, L - H) * .05
@@ -241,6 +254,9 @@ def _tracer(g, col, poignees, titre_legende, titre, pied, fichier, agrandissemen
     if zones is not None: poignees = poignees + [plt.Line2D([], [], color="black", lw=1.2, label="Limite de zone administrative")]
     fig.legend(handles=poignees, title=titre_legende, loc="upper left", bbox_to_anchor=((.503 if agrandissement else .615), bas + haut / H),
                fontsize=7.8, title_fontsize=8.4, alignment="left", framealpha=1, edgecolor="black")
+    lg = fig.legends[0]; w = lg.get_window_extent(fig.canvas.get_renderer()); libre = fig.bbox.width * .995 - w.x0
+    if w.width > libre:                                                 # légende trop large : on réduit le texte
+        for x in [*lg.get_texts(), lg.get_title()]: x.set_fontsize(x.get_fontsize() * max(.6, .97 * libre / w.width))
     fig.suptitle(titre, fontsize=11.5, fontweight="bold", y=.985, wrap=True)
     fig.text(.01, .012, pied, fontsize=6.4, va="bottom"); fig.savefig(fichier, dpi=220, facecolor="white"); plt.close(fig)
 

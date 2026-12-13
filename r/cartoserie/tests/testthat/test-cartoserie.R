@@ -45,3 +45,10 @@ test_that("afficher", {
   expect_output(print(r), "afficher\\(r\\)"); expect_output(print(r$resultats[[1]]), "Fichiers dans"); expect_error(afficher(p), "lancer_config")
   f <- r$rapports[1]; expect_equal(cartoserie:::chemin_libre(f), f); expect_gt(file.size(f), 1000)
 })
+
+test_that("m\u00e9ridien 180", {
+  bo <- function(a, b, c, d) sf::st_polygon(list(cbind(c(a, c, c, a, a), c(b, b, d, d, b))))
+  g <- sf::st_sf(id = 1:2, geometry = sf::st_sfc(bo(177, -19, 180, -16), bo(-180, -19, -178, -16), crs = 4326)); p <- cartoserie:::projeter(g, "auto"); b <- sf::st_bbox(p$g)
+  expect_match(p$nom, "zone 60S"); expect_lt(b[[3]] - b[[1]], 7e5)
+  g <- sf::st_sf(id = 1:2, geometry = sf::st_sfc(bo(27, 45, 180, 75), bo(-180, 62, -170, 70), crs = 4326)); expect_match(cartoserie:::projeter(g, "auto")$nom, "108,5")
+})

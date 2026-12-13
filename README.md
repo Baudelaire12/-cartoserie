@@ -12,7 +12,7 @@
 
 ```r
 install.packages("remotes")
-remotes::install_github("Baudelaire12/-cartoserie", subdir = "r/cartoserie")
+remotes::install_github("Baudelaire12/-cartoserie", subdir = "r/cartoserie", upgrade = "never")
 ```
 
 **Python** (3.10 ou plus)
@@ -89,7 +89,7 @@ carte_auto("donnees.xlsx", "region", "taux", fond = "Sénégal", niveau = 1, sou
 ```
 
 - `niveau` : 1 pour les régions, 2 pour les départements ou préfectures, puis 3 et plus selon les pays.
-- Les 54 pays d'Afrique sont disponibles au niveau 1, et tous au niveau 2 sauf la Libye et Maurice (vérifié en décembre 2026). Le reste du monde fonctionne de la même façon.
+- Les 54 pays d'Afrique sont disponibles au niveau 1, et tous au niveau 2 sauf la Libye et Maurice (vérifié en décembre 2026). Ailleurs, presque tous les pays sont disponibles au niveau 1 ; il manque surtout de petits territoires.
 - Il faut Internet la première fois. La source et la licence du fond sont ajoutées sous la carte.
 - Si plusieurs lieux portent le même nom, ils restent sans valeur et le rapport le signale.
 

@@ -43,14 +43,22 @@ charger_fond <- function(fond, nom_fond, zone, niveau, dossier) {
   list(g = h, alias = alias, source = source, dbl = dbl, telecharge = telecharge)
 }
 
+# (ouest, est) d'un territoire coupé par le méridien 180° (États-Unis, Russie, Fidji...) : on écarte le plus grand vide en longitude.
+etendue_lon <- function(x) {
+  x <- sort(unique(x)); n <- length(x); i <- which.max(diff(c(x, x[1] + 360))); if (i == n) c(x[1], x[n]) else c(x[i + 1], x[i] + 360)
+}
+
 projeter <- function(g, projection) {
   if (!identical(projection, "auto")) {
     p <- sf::st_transform(g, projection)
     if (sf::st_is_longlat(p)) stop("La projection demand\u00e9e n'est pas en m\u00e8tres : l'\u00e9chelle serait fausse.", call. = FALSE)
     return(list(g = p, nom = as.character(projection)))
   }
-  b <- sf::st_bbox(sf::st_transform(g, 4326)); lon <- mean(b[c(1, 3)]); lat <- mean(b[c(2, 4)])
-  if (b[3] - b[1] <= 6) {
+  w <- sf::st_transform(g, 4326); b <- sf::st_bbox(w); lon <- mean(b[c(1, 3)]); lat <- mean(b[c(2, 4)]); large <- b[[3]] - b[[1]]
+  if (large > 180) {
+    e <- etendue_lon(sf::st_coordinates(w)[, 1]); large <- e[2] - e[1]; lon <- (mean(e) + 180) %% 360 - 180
+  }
+  if (large <= 6) {
     z <- floor((lon + 180) / 6) + 1; epsg <- (if (lat >= 0) 32600 else 32700) + z
     return(list(g = sf::st_transform(g, epsg), nom = sprintf("WGS 84 / UTM zone %d%s (EPSG:%d)", z, if (lat >= 0) "N" else "S", epsg)))
   }
@@ -109,7 +117,7 @@ tracer <- function(g, col, niveaux, coul, leg, titre, pied, fichier, agrandissem
     L <- b[[3]] - b[[1]]; H <- b[[4]] - b[[2]]; p <- 10^floor(log10(L * part / 1000)); km <- max(c(1, 2, 5)[c(1, 2, 5) * p <= L * part / 1000]) * p
     y <- b[[2]] - .065 * H; x <- b[[3]] - km * 1000; d <- km / 2
     o <- list(ggplot2::annotate("rect", xmin = x + c(0, 1) * km * 500, xmax = x + c(1, 2) * km * 500, ymin = y, ymax = y + .007 * H, fill = c("black", "white"), colour = "black", linewidth = .3),
-              ggplot2::annotate("text", x = x + c(0, 1, 2) * km * 500, y = y + .013 * H, label = c("0", if (nord) fr(d, if (d == round(d)) 0 else 1) else "", paste(fr(km, 0), "km")), size = 2.3, vjust = 0))
+              ggplot2::annotate("text", x = x + c(0, 1, 2) * km * 500, y = y + .013 * H, label = c("0", if (nord && km * 1000 >= .17 * L) fr(d, if (d == round(d)) 0 else 1) else "", paste(fr(km, 0), "km")), size = 2.3, vjust = 0))
     if (nord) {
       h <- .055 * H; nx <- b[[1]] + .06 * L; ny <- b[[4]] - 1.4 * h
       o <- c(o, list(ggplot2::annotate("polygon", x = nx + c(0, -.28, 0) * h, y = ny + c(1, 0, .25) * h, fill = "black", colour = "black", linewidth = .3),

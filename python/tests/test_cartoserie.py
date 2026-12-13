@@ -110,3 +110,11 @@ def test_afficher(tmp_path, monkeypatch):
         if m == "ab" and str(f).endswith("money.docx"): raise PermissionError
         return vrai(f, m, *a, **k)
     monkeypatch.setattr(affichage, "open", verrou, raising=False); assert affichage.chemin_libre(rapports[0]).endswith("money_2.docx")
+
+
+def test_meridien_180():
+    import geopandas as gpd; from shapely.geometry import MultiPolygon, box
+    from cartoserie.cartes import projeter
+    fidji = gpd.GeoDataFrame(geometry=[MultiPolygon([box(177, -19, 180, -16), box(-180, -19, -178, -16)])], crs=4326)
+    p, nom = projeter(fidji); b = p.total_bounds; assert "zone 60S" in nom and b[2] - b[0] < 7e5
+    russie = gpd.GeoDataFrame(geometry=[box(27, 45, 180, 75), box(-180, 62, -170, 70)], crs=4326); assert "108,5" in projeter(russie)[1]
