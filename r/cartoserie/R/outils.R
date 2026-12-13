@@ -86,5 +86,7 @@ alerte <- function(r, ...) { r$alertes <- c(r$alertes, paste0(...)); r }
 #' @export
 print.cartoserie <- function(x, ...) {
   cat(x$titre, "\n"); for (t in x$textes) cat("\n", t[1], " : ", t[2], "\n", sep = "")
-  if (length(x$alertes)) cat("\nPoints \u00e0 v\u00e9rifier :\n", paste0("- ", x$alertes, "\n"), sep = ""); invisible(x)
+  if (length(x$alertes)) cat("\nPoints \u00e0 v\u00e9rifier :\n", paste0("- ", x$alertes, "\n"), sep = "")
+  f <- figures_de(list(x)); if (length(f)) { cat("\nFichiers dans : ", normalizePath(dirname(f[1]), "/", mustWork = FALSE), "\n", sep = ""); if (interactive() || isTRUE(getOption("knitr.in.progress"))) dessiner(rev(f)) }
+  invisible(x)
 }

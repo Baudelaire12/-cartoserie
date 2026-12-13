@@ -15,7 +15,7 @@ License: MIT + file LICENSE
 Language: fr
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: classInt, forecast, ggplot2 (>= 3.5.0), ggrepel, grDevices, grid, jsonlite, officer, sf (>= 1.0),
+Imports: classInt, forecast, ggplot2 (>= 3.5.0), ggrepel, grDevices, grid, jsonlite, officer, png, sf (>= 1.0),
     stats, stringi, tools, tseries, utils, withr, yaml
 Suggests: haven, readxl, testthat (>= 3.0.0)
 Config/testthat/edition: 3

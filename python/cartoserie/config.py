@@ -4,14 +4,24 @@ import os
 import shutil
 import sys
 import yaml
+from .affichage import afficher, interactif
 from .cartes import FONDS_INCLUS, carte_auto
 from .pays import code_pays
 from .series import serie_auto
 from .rapport import rapport_auto
 
 
-def lancer_config(fichier, sortie=None):
-    """Les chemins du fichier YAML partent de son dossier. Renvoie (résultats, fichiers du rapport)."""
+class Projet(tuple):
+    """(résultats, fichiers du rapport), avec un affichage court dans la console."""
+    def __repr__(self):
+        return "Résultats dans : " + os.path.dirname(os.path.abspath(self[1][0])) + "\nPour tout revoir : afficher(r), où r est le nom donné au résultat."
+
+
+def lancer_config(fichier, sortie=None, ouvrir=None):
+    """Les chemins du fichier YAML partent de son dossier. Renvoie (résultats, fichiers du rapport).
+
+    ouvrir : afficher les figures et ouvrir le rapport à la fin. Par défaut, seulement dans un notebook ou une console interactive.
+    """
     with open(fichier, encoding="utf-8-sig") as f: cfg = yaml.safe_load(f) or {}
     inconnu = set(cfg) - {"projet", "cartes", "series", "rapport"}
     if inconnu: raise ValueError(f"Rubrique(s) inconnue(s) dans {fichier} : {sorted(inconnu)}")
@@ -28,7 +38,11 @@ def lancer_config(fichier, sortie=None):
                 if os.path.isfile(f) or code_pays(a["fond"]) is None: a["fond"] = f
             print(f"{genre[:-1]} : {a['nom']}", flush=True); R.append(fonction(sortie=sortie, **a))
     if not R: raise ValueError("Le fichier ne décrit aucune carte ni série.")
-    return R, rapport_auto(R, sortie=sortie, **{"titre": pr.get("titre", "Rapport d'analyse"), "auteur": auteur, **(cfg.get("rapport") or {})})
+    rapports = rapport_auto(R, sortie=sortie, **{"titre": pr.get("titre", "Rapport d'analyse"), "auteur": auteur, **(cfg.get("rapport") or {})})
+    print(f"Terminé. Cartes, graphiques et rapport sont dans : {os.path.abspath(sortie)}", flush=True)
+    res = Projet((R, rapports))
+    if interactif() if ouvrir is None else ouvrir: afficher(res)
+    return res
 
 
 EXEMPLES = ("modele", "mais_benin", "mobile_money_afrique")

@@ -35,3 +35,13 @@ test_that("fond par pays, sans Internet", { for (a in list(c("S\u00e9n\u00e9gal"
   r <- carte_auto(data.frame(c = c("Nord", "Sud", "Centre", "Bassa"), v = 1:4), "c", "v", fond = "Togo", niveau = 2, sortie = s, source = "essai")
   expect_equal(r$valeurs$n, 3); expect_equal(nrow(r$valeurs$inconnus), 0); expect_true(any(grepl("plusieurs unit", r$alertes)))
   expect_error(telecharger_fond("Narnia"), "Pays inconnu"); expect_error(carte_auto(data.frame(c = "a", v = 1), "c", "v", fond = "Narnia", sortie = s), "introuvable") })
+
+test_that("afficher", {
+  vus <- character(); local_mocked_bindings(ouvrir_fichier = function(f) vus <<- c(vus, basename(f)))
+  f0 <- tempfile(fileext = ".pdf"); grDevices::pdf(f0); on.exit({ grDevices::dev.off(); unlink(f0) })
+  p <- creer_projet(tempfile("projet"), "mobile_money_afrique"); r <- suppressMessages(lancer_config(p, ouvrir = FALSE)); expect_length(vus, 0)
+  r <- suppressMessages(lancer_config(p, ouvrir = TRUE)); expect_equal(vus, "rapport_mobile_money.docx")
+  afficher(r, dossier = TRUE); expect_equal(vus[3], "sorties"); plot(r$resultats[[1]]); expect_length(vus, 3)
+  expect_output(print(r), "afficher\\(r\\)"); expect_output(print(r$resultats[[1]]), "Fichiers dans"); expect_error(afficher(p), "lancer_config")
+  f <- r$rapports[1]; expect_equal(cartoserie:::chemin_libre(f), f); expect_gt(file.size(f), 1000)
+})

@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import datetime
 import html
+from .affichage import chemin_libre
 from .outils import preparer_sortie
 
 RELIRE = ("Les textes d'interprétation sont rédigés automatiquement d'après les chiffres. Ils ne connaissent pas le contexte "
@@ -19,7 +20,7 @@ def rapport_auto(resultats, titre="Rapport d'analyse", auteur="", introduction="
     base = preparer_sortie(sortie, nom); date = datetime.date.today().strftime("%d/%m/%Y"); ecrits = []
     for f, ecrire in (("docx", _docx), ("html", _html)):
         if f in formats:
-            ecrire(resultats, titre, auteur, introduction, conclusion, date, f"{base}.{f}"); ecrits.append(f"{base}.{f}")
+            chemin = chemin_libre(f"{base}.{f}"); ecrire(resultats, titre, auteur, introduction, conclusion, date, chemin); ecrits.append(chemin)
     return ecrits
 
 

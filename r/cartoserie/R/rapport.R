@@ -32,8 +32,8 @@ rapport_auto <- function(resultats, titre = "Rapport d'analyse", auteur = "", in
   if (inherits(resultats, "cartoserie")) resultats <- list(resultats)
   formats <- unlist(formats); inc <- setdiff(formats, c("docx", "html")); if (length(inc)) stop("Format(s) inconnu(s) : ", enumerer(inc), ". Formats possibles : docx, html.", call. = FALSE)
   base <- preparer_sortie(sortie, nom); sous <- paste(c(auteur[nzchar(auteur)], format(Sys.Date(), "%d/%m/%Y")), collapse = " \u00b7 "); out <- character()
-  if ("docx" %in% formats) { f <- paste0(base, ".docx"); rapport_docx(resultats, titre, sous, introduction, conclusion, f); out <- c(out, f) }
-  if ("html" %in% formats) { f <- paste0(base, ".html"); rapport_html(resultats, titre, sous, introduction, conclusion, f); out <- c(out, f) }
+  if ("docx" %in% formats) { f <- chemin_libre(paste0(base, ".docx")); rapport_docx(resultats, titre, sous, introduction, conclusion, f); out <- c(out, f) }
+  if ("html" %in% formats) { f <- chemin_libre(paste0(base, ".html")); rapport_html(resultats, titre, sous, introduction, conclusion, f); out <- c(out, f) }
   out
 }
 
@@ -75,6 +75,7 @@ rapport_html <- function(R, titre, sous, intro, concl, f) {
 #' @param fichier chemin du fichier `.yaml`.
 #' @param sortie dossier des résultats. Par défaut, celui indiqué par `projet: sortie:` dans le fichier ;
 #'   à défaut, le dossier temporaire de la session R.
+#' @param ouvrir afficher les figures et ouvrir le rapport à la fin, avec [afficher()] ? Par défaut, seulement dans une session interactive.
 #' @return Une liste, renvoyée de façon invisible : `resultats` (objets `cartoserie`) et `rapports` (chemins).
 #' @examples
 #' p <- creer_projet(file.path(tempdir(), "essai"), "mobile_money_afrique")
@@ -83,7 +84,7 @@ rapport_html <- function(R, titre, sous, intro, concl, f) {
 #' r$rapports
 #' }
 #' @export
-lancer_config <- function(fichier, sortie = NULL) {
+lancer_config <- function(fichier, sortie = NULL, ouvrir = interactive()) {
   cfg <- yaml::read_yaml(fichier, fileEncoding = "UTF-8"); inc <- setdiff(names(cfg), c("projet", "cartes", "series", "rapport"))
   if (length(inc)) stop("Rubrique(s) inconnue(s) dans ", fichier, " : ", enumerer(inc), call. = FALSE)
   rac <- dirname(normalizePath(fichier, "/", mustWork = TRUE)); ch <- function(p) if (grepl("^([A-Za-z]:|/|\\\\)", p)) p else file.path(rac, p)
@@ -94,5 +95,8 @@ lancer_config <- function(fichier, sortie = NULL) {
     message(sub("s$", "", genre), " : ", a$nom); R[[length(R) + 1]] <- do.call(if (genre == "cartes") carte_auto else serie_auto, c(a, list(sortie = sortie))) }
   if (!length(R)) stop("Le fichier ne d\u00e9crit aucune carte ni s\u00e9rie.", call. = FALSE)
   rp <- utils::modifyList(list(titre = ou(pr$titre, "Rapport d'analyse"), auteur = auteur), ou(cfg$rapport, list()))
-  invisible(list(resultats = R, rapports = do.call(rapport_auto, c(list(resultats = R, sortie = sortie), rp))))
+  rapports <- do.call(rapport_auto, c(list(resultats = R, sortie = sortie), rp)); d <- normalizePath(sortie, "/", mustWork = FALSE)
+  message("Termin\u00e9. Cartes, graphiques et rapport sont dans : ", d)
+  res <- structure(list(resultats = R, rapports = rapports), class = "cartoserie_projet"); if (ouvrir) afficher(res)
+  invisible(res)
 }

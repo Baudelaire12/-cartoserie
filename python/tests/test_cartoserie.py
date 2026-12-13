@@ -95,3 +95,18 @@ def test_fond_par_pays(tmp_path):
     assert r.valeurs["n"] == 3 and r.valeurs["inconnus"] == [] and any("plusieurs unités" in a for a in r.alertes)
     with pytest.raises(ValueError): cs.telecharger_fond("Narnia")
     with pytest.raises(FileNotFoundError): cs.carte_auto(pd.DataFrame({"c": ["a"], "v": [1]}), "c", "v", fond="Narnia", sortie=tmp_path)
+
+
+def test_afficher(tmp_path, monkeypatch):
+    from cartoserie import affichage, afficher, config, creer_projet, lancer_config
+    vus = []; monkeypatch.setattr(affichage, "ouvrir_fichier", lambda f: vus.append(os.path.basename(f)))
+    p = creer_projet(tmp_path / "e", "mobile_money_afrique"); r = lancer_config(p); assert not vus          # rien ne s'ouvre dans un script
+    monkeypatch.setattr(config, "interactif", lambda: True); r = lancer_config(p); assert vus == ["rapport_mobile_money.docx"]
+    vus.clear(); afficher(r[0][0]); assert vus == ["afrique_mobile_money_carte.png", "afrique_mobile_money_lisa.png"]
+    assert r[0][0]._repr_html_().count("<img") == 2 and "Résultats dans" in repr(r); R, rapports = r
+    with pytest.raises(TypeError): afficher(p)
+    vrai = open
+    def verrou(f, m="r", *a, **k):                                                                           # Word verrouille le fichier ouvert
+        if m == "ab" and str(f).endswith("money.docx"): raise PermissionError
+        return vrai(f, m, *a, **k)
+    monkeypatch.setattr(affichage, "open", verrou, raising=False); assert affichage.chemin_libre(rapports[0]).endswith("money_2.docx")

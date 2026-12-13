@@ -4,13 +4,15 @@
 \alias{lancer_config}
 \title{Lance un projet complet décrit dans un fichier YAML}
 \usage{
-lancer_config(fichier, sortie = NULL)
+lancer_config(fichier, sortie = NULL, ouvrir = interactive())
 }
 \arguments{
 \item{fichier}{chemin du fichier \code{.yaml}.}
 
 \item{sortie}{dossier des résultats. Par défaut, celui indiqué par \verb{projet: sortie:} dans le fichier ;
 à défaut, le dossier temporaire de la session R.}
+
+\item{ouvrir}{afficher les figures et ouvrir le rapport à la fin, avec \code{\link[=afficher]{afficher()}} ? Par défaut, seulement dans une session interactive.}
 }
 \value{
 Une liste, renvoyée de façon invisible : \code{resultats} (objets \code{cartoserie}) et \code{rapports} (chemins).

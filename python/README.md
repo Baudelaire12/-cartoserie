@@ -41,6 +41,18 @@ lancer_config(p)
 
 Autre exemple inclus : `"mobile_money_afrique"`.
 
+## Voir les résultats
+
+Dans RStudio, les cartes s'affichent dans l'onglet **Plots** (flèches pour passer de l'une à l'autre) et le rapport s'ouvre dans **Word**. Dans un notebook Python, les images s'affichent dans la page. Tous les fichiers restent dans `essai/sorties`, dans votre dossier de travail.
+
+```r
+r <- lancer_config(p)          # Python : r = lancer_config(p)
+afficher(r)                    # revoir les figures et rouvrir le rapport
+afficher(r, dossier = TRUE)    # ouvrir aussi le dossier (Python : True)
+```
+
+Pour que rien ne s'ouvre : `lancer_config(p, ouvrir = FALSE)` (Python : `False`).
+
 ## Votre propre étude
 
 1. Créez un dossier avec un modèle à remplir : `creer_projet("mon_etude")`.

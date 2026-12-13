@@ -18,6 +18,10 @@ class Resultat:
     alertes: list = field(default_factory=list)                # points à vérifier par l'auteur
     table: pd.DataFrame | None = None
 
+    def _repr_html_(self):                                     # affichage dans un notebook
+        from .affichage import html
+        return html(self)
+
 
 def lire(donnees, feuille=0) -> pd.DataFrame:
     """Accepte un DataFrame ou un fichier csv, tsv, txt, xlsx, xls ou dta."""
