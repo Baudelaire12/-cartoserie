@@ -1,0 +1,487 @@
+1
+00:00:00,450 --> 00:00:03,343
+Et si un simple tableau Excel devenait une carte,
+
+2
+00:00:03,343 --> 00:00:05,195
+des prévisions et un rapport complet…
+
+3
+00:00:05,195 --> 00:00:06,805
+en trois lignes ?
+
+4
+00:00:06,805 --> 00:00:09,081
+C'est ce que fait cartoserie.
+
+5
+00:00:09,081 --> 00:00:10,119
+Suivez-moi.
+
+6
+00:00:11,210 --> 00:00:14,572
+Commençons par une situation que vous connaissez sûrement.
+
+7
+00:00:14,572 --> 00:00:16,351
+Il est vingt-deux heures.
+
+8
+00:00:16,351 --> 00:00:19,707
+On vous demande une carte, des prévisions et un rapport…
+
+9
+00:00:19,707 --> 00:00:20,992
+pour demain matin.
+
+10
+00:00:22,090 --> 00:00:26,055
+D'habitude, on ouvre un premier logiciel pour la carte.
+
+11
+00:00:26,055 --> 00:00:29,174
+Puis un deuxième, pour les statistiques.
+
+12
+00:00:29,174 --> 00:00:32,696
+Ensuite, on copie et on colle tout dans Word.
+
+13
+00:00:32,696 --> 00:00:34,325
+Et si un seul chiffre change…
+
+14
+00:00:34,325 --> 00:00:35,963
+on recommence depuis le début.
+
+15
+00:00:37,050 --> 00:00:39,626
+Heureusement, il y a plus simple.
+
+16
+00:00:39,626 --> 00:00:42,177
+Avec cartoserie, vous donnez un tableau,
+
+17
+00:00:42,177 --> 00:00:44,512
+et l'outil s'occupe du reste.
+
+18
+00:00:44,512 --> 00:00:47,720
+Les cartes. Les graphiques.
+
+19
+00:00:47,720 --> 00:00:49,462
+Les prévisions.
+
+20
+00:00:49,462 --> 00:00:52,619
+Et le rapport Word, que vous pouvez modifier.
+
+21
+00:00:52,619 --> 00:00:55,620
+Le tout gratuitement, avec R ou avec Python.
+
+22
+00:00:56,730 --> 00:00:59,243
+Voici donc notre parcours.
+
+23
+00:00:59,243 --> 00:01:01,693
+D'abord, l'installation.
+
+24
+00:01:01,693 --> 00:01:05,140
+Ensuite, deux exemples, avec de vraies données.
+
+25
+00:01:05,140 --> 00:01:08,596
+Et pour finir, le plus important : vos propres données.
+
+26
+00:01:09,690 --> 00:01:12,868
+Allons-y. On commence par l'installation.
+
+27
+00:01:13,970 --> 00:01:18,325
+Ouvrez RStudio, et copiez ces deux lignes, l'une après l'autre.
+
+28
+00:01:18,325 --> 00:01:21,048
+Elles sont aussi sur la page GitHub du projet.
+
+29
+00:01:21,048 --> 00:01:23,154
+Cela peut prendre quelques minutes,
+
+30
+00:01:23,154 --> 00:01:24,889
+mais on ne le fait qu'une seule fois.
+
+31
+00:01:25,970 --> 00:01:29,695
+Maintenant que tout est installé, passons à la pratique.
+
+32
+00:01:29,695 --> 00:01:32,709
+Premier exemple : le prix du maïs au Bénin.
+
+33
+00:01:33,770 --> 00:01:36,439
+Voici nos données : près de six cents prix,
+
+34
+00:01:36,439 --> 00:01:39,641
+relevés en un an, dans quarante-cinq communes.
+
+35
+00:01:39,641 --> 00:01:42,277
+À l'œil nu, difficile d'y voir clair.
+
+36
+00:01:43,370 --> 00:01:46,148
+Alors, laissons l'outil travailler.
+
+37
+00:01:46,148 --> 00:01:49,052
+La première ligne appelle la bibliothèque.
+
+38
+00:01:49,052 --> 00:01:52,916
+La deuxième crée un dossier, avec les données de l'exemple.
+
+39
+00:01:52,916 --> 00:01:55,198
+Et la troisième lance toute l'analyse.
+
+40
+00:01:56,290 --> 00:01:59,131
+Pendant ce temps, on ne touche à rien.
+
+41
+00:01:59,131 --> 00:02:02,717
+Comptez deux à trois minutes, selon votre machine.
+
+42
+00:02:02,717 --> 00:02:05,138
+Ici, j'ai accéléré l'attente.
+
+43
+00:02:06,250 --> 00:02:10,755
+Et voilà. La carte s'affiche toute seule, dans l'onglet Graphiques.
+
+44
+00:02:11,850 --> 00:02:13,871
+Mais comment la lire ?
+
+45
+00:02:13,871 --> 00:02:15,474
+C'est simple.
+
+46
+00:02:15,474 --> 00:02:18,467
+En jaune, le maïs est le moins cher.
+
+47
+00:02:18,467 --> 00:02:21,876
+Plus la couleur fonce, plus le prix monte.
+
+48
+00:02:21,876 --> 00:02:25,370
+Et en gris, il n'y a pas de données : l'outil ne les invente pas.
+
+49
+00:02:26,490 --> 00:02:30,067
+Concrètement, le kilo coûte soixante-dix-sept francs à Sinendé,
+
+50
+00:02:30,067 --> 00:02:32,487
+et deux cent vingt francs à Adja-Ouèrè.
+
+51
+00:02:32,487 --> 00:02:34,303
+Presque trois fois plus.
+
+52
+00:02:35,370 --> 00:02:37,429
+La carte nous dit où.
+
+53
+00:02:37,429 --> 00:02:40,636
+Le graphique, lui, nous dit quand.
+
+54
+00:02:40,636 --> 00:02:43,174
+Il suit le prix du maïs depuis deux mille sept,
+
+55
+00:02:43,174 --> 00:02:44,887
+avec ses hausses et ses baisses.
+
+56
+00:02:45,970 --> 00:02:47,763
+Et pour la suite ?
+
+57
+00:02:47,763 --> 00:02:49,847
+L'outil compare plusieurs modèles,
+
+58
+00:02:49,847 --> 00:02:53,180
+garde le plus précis, et prolonge la courbe.
+
+59
+00:02:53,180 --> 00:02:56,122
+La zone colorée montre l'incertitude.
+
+60
+00:02:56,122 --> 00:02:58,833
+Plus elle est large, plus il faut être prudent.
+
+61
+00:02:59,930 --> 00:03:01,925
+Reste le rapport.
+
+62
+00:03:01,925 --> 00:03:05,120
+Il s'ouvre directement dans Word, avec les figures,
+
+63
+00:03:05,120 --> 00:03:07,418
+les tableaux et les commentaires.
+
+64
+00:03:07,418 --> 00:03:09,766
+Attention, toutefois : l'outil connaît
+
+65
+00:03:09,766 --> 00:03:12,279
+les chiffres, pas votre terrain.
+
+66
+00:03:12,279 --> 00:03:15,903
+Alors relisez, corrigez, complétez.
+
+67
+00:03:15,903 --> 00:03:17,427
+L'auteur, c'est vous.
+
+68
+00:03:18,490 --> 00:03:20,359
+Voilà pour le Bénin.
+
+69
+00:03:20,359 --> 00:03:22,039
+Changeons maintenant d'échelle,
+
+70
+00:03:22,039 --> 00:03:25,368
+avec un deuxième exemple : le mobile money en Afrique.
+
+71
+00:03:26,450 --> 00:03:28,584
+La méthode ne change pas.
+
+72
+00:03:28,584 --> 00:03:32,091
+On remplace seulement le nom de l'exemple, et on relance.
+
+73
+00:03:33,170 --> 00:03:35,231
+Et voici tout le continent.
+
+74
+00:03:35,231 --> 00:03:37,115
+Au Kenya, quatre-vingt-sept pour cent
+
+75
+00:03:37,115 --> 00:03:39,928
+des adultes ont un compte mobile money.
+
+76
+00:03:39,928 --> 00:03:42,763
+Au Ghana, soixante-dix-huit pour cent.
+
+77
+00:03:42,763 --> 00:03:45,086
+Et au Bénin, quarante-cinq pour cent.
+
+78
+00:03:46,170 --> 00:03:48,317
+Vous avez vu deux exemples.
+
+79
+00:03:48,317 --> 00:03:50,198
+À vous, maintenant.
+
+80
+00:03:50,198 --> 00:03:53,099
+Pour vos propres données, il suffit de quatre étapes.
+
+81
+00:03:54,210 --> 00:03:56,736
+Première étape : le tableau.
+
+82
+00:03:56,736 --> 00:03:58,794
+Une ligne par commune.
+
+83
+00:03:58,794 --> 00:04:02,468
+Une colonne pour le nom, et une colonne pour la valeur.
+
+84
+00:04:02,468 --> 00:04:05,322
+Ici, j'ai pris le prix du gari.
+
+85
+00:04:05,322 --> 00:04:08,033
+Excel ou CSV, les deux marchent.
+
+86
+00:04:09,090 --> 00:04:11,048
+Le tableau est prêt ?
+
+87
+00:04:11,048 --> 00:04:15,568
+Passons à la deuxième étape : créez votre projet avec cette ligne.
+
+88
+00:04:15,568 --> 00:04:19,002
+Un dossier apparaît, avec un fichier modèle.
+
+89
+00:04:19,002 --> 00:04:21,082
+Placez votre tableau à côté.
+
+90
+00:04:22,210 --> 00:04:25,695
+Troisième étape : on dit à l'outil où chercher.
+
+91
+00:04:25,695 --> 00:04:28,448
+Ici, le nom de votre fichier.
+
+92
+00:04:28,448 --> 00:04:30,998
+Là, la colonne des communes.
+
+93
+00:04:30,998 --> 00:04:33,911
+Et juste en dessous, la colonne des valeurs.
+
+94
+00:04:35,010 --> 00:04:38,015
+Dans RStudio, cela donne ceci.
+
+95
+00:04:38,015 --> 00:04:40,831
+Ajoutez votre titre et votre source.
+
+96
+00:04:40,831 --> 00:04:43,192
+Pas de série à analyser ?
+
+97
+00:04:43,192 --> 00:04:45,339
+Effacez cette partie.
+
+98
+00:04:45,339 --> 00:04:46,674
+Puis enregistrez.
+
+99
+00:04:47,810 --> 00:04:50,171
+Il ne reste plus qu'à lancer.
+
+100
+00:04:50,171 --> 00:04:53,451
+Et voici votre carte, avec votre titre et votre source.
+
+101
+00:04:54,530 --> 00:04:56,829
+Et si un nom est mal écrit ?
+
+102
+00:04:56,829 --> 00:04:58,558
+Pas de panique.
+
+103
+00:04:58,558 --> 00:05:01,387
+L'outil ne devine pas à votre place.
+
+104
+00:05:01,387 --> 00:05:03,407
+Il vous le signale dans le rapport,
+
+105
+00:05:03,407 --> 00:05:05,562
+et il propose le nom le plus proche.
+
+106
+00:05:06,650 --> 00:05:08,974
+Mais où retrouver tout cela ?
+
+107
+00:05:08,974 --> 00:05:11,890
+Dans le dossier sorties de votre projet.
+
+108
+00:05:11,890 --> 00:05:15,741
+Vous y trouverez les cartes, les tableaux et le rapport.
+
+109
+00:05:15,741 --> 00:05:19,475
+Et pour les revoir à l'écran, tapez simplement : afficher.
+
+110
+00:05:20,570 --> 00:05:22,843
+Et ce n'est pas réservé au Bénin.
+
+111
+00:05:22,843 --> 00:05:24,851
+Écrivez le nom d'un autre pays,
+
+112
+00:05:24,851 --> 00:05:27,663
+et son fond de carte est téléchargé automatiquement.
+
+113
+00:05:28,730 --> 00:05:30,687
+Vous préférez Python ?
+
+114
+00:05:30,687 --> 00:05:34,232
+Bonne nouvelle : ce sont les mêmes fonctions, avec les mêmes noms.
+
+115
+00:05:35,330 --> 00:05:37,780
+Retenez donc l'essentiel.
+
+116
+00:05:37,780 --> 00:05:41,227
+On installe. On crée son projet.
+
+117
+00:05:41,227 --> 00:05:42,271
+Et on lance.
+
+118
+00:05:43,410 --> 00:05:46,964
+Cartoserie est gratuite, et ouverte à tous.
+
+119
+00:05:46,964 --> 00:05:50,815
+Essayez-la, partagez-la, et aidez-nous à l'améliorer.
+
+120
+00:05:50,815 --> 00:05:52,186
+Et la prochaine fois qu'on vous
+
+121
+00:05:52,186 --> 00:05:54,123
+demande une carte à vingt-deux heures…
+
+122
+00:05:54,123 --> 00:05:55,755
+vous dormirez tranquille.
